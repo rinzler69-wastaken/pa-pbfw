@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CampaignController as AdminCampaignController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DonationController as AdminDonationController;
+use App\Http\Controllers\DonationController;
+use App\Http\Controllers\LandingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -11,40 +17,35 @@ use Illuminate\Support\Facades\Route;
 // ==========================================
 // 1. FRONTEND / PUBLIK (Template: RoyalHeart)
 // ==========================================
-Route::get('/', function () {
-    return view('landing.index');
-})->name('home');
+Route::get('/', [LandingController::class, 'index'])->name('home');
+Route::get('/campaigns', [LandingController::class, 'causes'])->name('campaigns.index');
+Route::get('/campaigns/{campaign}', [LandingController::class, 'show'])->name('campaigns.show');
 
-Route::get('/campaigns', function () {
-    return view('landing.causes');
-})->name('campaigns.index');
-
-Route::get('/campaigns/{id}', function ($id) {
-    return view('landing.cause-detail', compact('id'));
-})->name('campaigns.show');
-
-Route::get('/donate', function () {
-    return view('landing.donate');
-})->name('donate');
+Route::get('/donate', [DonationController::class, 'create'])->name('donate');
+Route::post('/donate', [DonationController::class, 'store'])->name('donate.store');
 
 
 // ==========================================
 // 2. BACKOFFICE / ADMIN (Template: Unikit)
 // ==========================================
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', function () {
-        return view('admin.dashboard');
-    })->name('dashboard');
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 
-    Route::get('/campaigns', function () {
-        return view('admin.campaigns.index');
-    })->name('campaigns.index');
+    Route::middleware('auth')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/campaigns/create', function () {
-        return view('admin.campaigns.create');
-    })->name('campaigns.create');
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/donations', function () {
-        return view('admin.donations.index');
-    })->name('donations.index');
+        Route::get('/campaigns', [AdminCampaignController::class, 'index'])->name('campaigns.index');
+        Route::get('/campaigns/create', [AdminCampaignController::class, 'create'])->name('campaigns.create');
+        Route::post('/campaigns', [AdminCampaignController::class, 'store'])->name('campaigns.store');
+        Route::get('/campaigns/{campaign}/edit', [AdminCampaignController::class, 'edit'])->name('campaigns.edit');
+        Route::put('/campaigns/{campaign}', [AdminCampaignController::class, 'update'])->name('campaigns.update');
+        Route::delete('/campaigns/{campaign}', [AdminCampaignController::class, 'destroy'])->name('campaigns.destroy');
+
+        Route::get('/donations', [AdminDonationController::class, 'index'])->name('donations.index');
+        Route::patch('/donations/{donation}/verify', [AdminDonationController::class, 'verify'])->name('donations.verify');
+        Route::patch('/donations/{donation}/reject', [AdminDonationController::class, 'reject'])->name('donations.reject');
+    });
 });

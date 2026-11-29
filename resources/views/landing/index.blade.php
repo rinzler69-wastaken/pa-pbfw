@@ -26,20 +26,22 @@
       </div>
       <div class="col-lg-5 d-none d-lg-block text-center">
         <div class="position-relative p-3 bg-white bg-opacity-10 rounded-4 border border-secondary shadow-lg">
-          <img src="{{ asset('landing-assets/images/about/about2.jpg') }}" alt="Charity Banner" class="img-fluid rounded-3 shadow">
-          <div class="position-absolute bottom-0 start-50 translate-middle-x mb-4 bg-white p-3 rounded-3 shadow text-dark text-start" style="width: 85%;">
-            <div class="d-flex align-items-center justify-content-between mb-1">
-              <span class="fw-bold text-primary small">Target Kampanye Mendesak</span>
-              <span class="badge bg-danger">Hari Terakhir</span>
+          <img src="{{ asset('landing-assets/images/volunteers-working-for-charity-foundation-2021-09-01-15-27-14-utc.jpg') }}" alt="Charity Banner" class="img-fluid rounded-3 shadow" style="max-height: 360px; width: 100%; object-fit: cover;">
+          @if($urgentCampaign)
+            <div class="position-absolute bottom-0 start-50 translate-middle-x mb-4 bg-white p-3 rounded-3 shadow text-dark text-start" style="width: 85%;">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <span class="fw-bold text-primary small text-truncate me-2">{{ $urgentCampaign->title }}</span>
+                <span class="badge bg-danger">{{ $urgentCampaign->days_left }} Hari Lagi</span>
+              </div>
+              <div class="progress" style="height: 10px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: {{ $urgentCampaign->progress_percentage }}%;" aria-valuenow="{{ $urgentCampaign->progress_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+              <div class="d-flex justify-content-between mt-2 small">
+                <span class="text-muted">Terkumpul: <strong>Rp {{ number_format($urgentCampaign->collected_amount, 0, ',', '.') }}</strong></span>
+                <span class="text-muted">Target: <strong>Rp {{ number_format($urgentCampaign->target_amount, 0, ',', '.') }}</strong></span>
+              </div>
             </div>
-            <div class="progress" style="height: 10px;">
-              <div class="progress-bar bg-success" role="progressbar" style="width: 78%;" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100"></div>
-            </div>
-            <div class="d-flex justify-content-between mt-2 small">
-              <span class="text-muted">Terkumpul: <strong>Rp 78.400.000</strong></span>
-              <span class="text-muted">Target: <strong>Rp 100.000.000</strong></span>
-            </div>
-          </div>
+          @endif
         </div>
       </div>
     </div>
@@ -53,19 +55,19 @@
     <div class="row g-4 text-center">
       <div class="col-md-3 col-6">
         <div class="p-3">
-          <h3 class="fw-bold text-primary mb-1">Rp 1.45 Miliar+</h3>
-          <p class="text-muted mb-0 small">Total Donasi Tersalurkan</p>
+          <h3 class="fw-bold text-primary mb-1">Rp {{ number_format($totalCollected, 0, ',', '.') }}</h3>
+          <p class="text-muted mb-0 small">Total Donasi Terkumpul</p>
         </div>
       </div>
       <div class="col-md-3 col-6">
         <div class="p-3">
-          <h3 class="fw-bold text-primary mb-1">128 Program</h3>
-          <p class="text-muted mb-0 small">Kampanye Terverifikasi</p>
+          <h3 class="fw-bold text-primary mb-1">{{ $totalCampaigns }} Program</h3>
+          <p class="text-muted mb-0 small">Kampanye Aktif Terverifikasi</p>
         </div>
       </div>
       <div class="col-md-3 col-6">
         <div class="p-3">
-          <h3 class="fw-bold text-primary mb-1">24.500+</h3>
+          <h3 class="fw-bold text-primary mb-1">{{ number_format($totalDonors, 0, ',', '.') }}+</h3>
           <p class="text-muted mb-0 small">Orang Baik / Donatur</p>
         </div>
       </div>
@@ -92,122 +94,47 @@
     </div>
 
     <div class="row g-4">
-      <!-- Campaign Card 1 -->
-      <div class="col-lg-4 col-md-6">
-        <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden">
-          <div class="position-relative">
-            <img src="{{ asset('landing-assets/images/causes/causes1.jpg') }}" class="card-img-top" alt="Operasi Jantung Dek Alif" style="height: 220px; object-fit: cover;">
-            <span class="badge bg-danger position-absolute top-0 start-0 m-3 px-3 py-2">Medis & Kesehatan</span>
-          </div>
-          <div class="card-body p-4 d-flex flex-column">
-            <h5 class="card-title fw-bold">
-              <a href="{{ route('campaigns.show', 1) }}" class="text-dark text-decoration-none hover-primary">
-                Bantu Dek Alif Berjuang Melawan Kelainan Jantung Bawaan
-              </a>
-            </h5>
-            <p class="card-text text-muted small mb-4 flex-grow-1">
-              Dek Alif (3 tahun) membutuhkan tindakan operasi katup jantung segera sebelum kondisinya semakin kritis.
-            </p>
-            <div class="mb-3">
-              <div class="d-flex justify-content-between small text-muted mb-1">
-                <span>Terkumpul</span>
-                <span class="fw-bold text-dark">75%</span>
-              </div>
-              <div class="progress" style="height: 8px;">
-                <div class="progress-bar bg-primary" role="progressbar" style="width: 75%"></div>
-              </div>
-              <div class="d-flex justify-content-between small mt-2">
-                <span class="text-primary fw-bold">Rp 45.000.000</span>
-                <span class="text-muted">Target: Rp 60.000.000</span>
-              </div>
+      @foreach($featuredCampaigns as $campaign)
+        <div class="col-lg-4 col-md-6">
+          <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden">
+            <div class="position-relative">
+              <img src="{{ $campaign->image_url }}" class="card-img-top" alt="{{ $campaign->title }}" style="height: 220px; object-fit: cover;">
+              <span class="badge {{ $campaign->category->badge_class ?? 'bg-primary' }} position-absolute top-0 start-0 m-3 px-3 py-2">
+                {{ $campaign->category->name ?? 'Umum' }}
+              </span>
             </div>
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-              <span class="small text-muted"><i class="far fa-clock me-1"></i> Sisa 6 hari</span>
-              <a href="{{ route('donate') }}?campaign_id=1" class="btn btn-sm btn-primary px-3 rounded-pill">
-                Donasi Sekarang
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Campaign Card 2 -->
-      <div class="col-lg-4 col-md-6">
-        <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden">
-          <div class="position-relative">
-            <img src="{{ asset('landing-assets/images/causes/causes2.jpg') }}" class="card-img-top" alt="Renovasi Sekolah" style="height: 220px; object-fit: cover;">
-            <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3 px-3 py-2">Pendidikan</span>
-          </div>
-          <div class="card-body p-4 d-flex flex-column">
-            <h5 class="card-title fw-bold">
-              <a href="{{ route('campaigns.show', 2) }}" class="text-dark text-decoration-none hover-primary">
-                Renovasi Gedung Belajar SD Pelosok Negeri yang Nyaris Roboh
-              </a>
-            </h5>
-            <p class="card-text text-muted small mb-4 flex-grow-1">
-              70 siswa harus belajar bergantian karena plafon kelas ambruk terkena badai angin beberapa pekan lalu.
-            </p>
-            <div class="mb-3">
-              <div class="d-flex justify-content-between small text-muted mb-1">
-                <span>Terkumpul</span>
-                <span class="fw-bold text-dark">42%</span>
+            <div class="card-body p-4 d-flex flex-column">
+              <h5 class="card-title fw-bold">
+                <a href="{{ route('campaigns.show', $campaign) }}" class="text-dark text-decoration-none hover-primary">
+                  {{ $campaign->title }}
+                </a>
+              </h5>
+              <p class="card-text text-muted small mb-4 flex-grow-1">
+                {{ $campaign->summary }}
+              </p>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span>Terkumpul</span>
+                  <span class="fw-bold text-dark">{{ $campaign->progress_percentage }}%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar {{ $campaign->progress_percentage >= 80 ? 'bg-success' : 'bg-primary' }}" role="progressbar" style="width: {{ $campaign->progress_percentage }}%"></div>
+                </div>
+                <div class="d-flex justify-content-between small mt-2">
+                  <span class="{{ $campaign->progress_percentage >= 80 ? 'text-success' : 'text-primary' }} fw-bold">Rp {{ number_format($campaign->collected_amount, 0, ',', '.') }}</span>
+                  <span class="text-muted">Target: Rp {{ number_format($campaign->target_amount, 0, ',', '.') }}</span>
+                </div>
               </div>
-              <div class="progress" style="height: 8px;">
-                <div class="progress-bar bg-primary" role="progressbar" style="width: 42%"></div>
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <span class="small text-muted"><i class="far fa-clock me-1"></i> Sisa {{ $campaign->days_left }} hari</span>
+                <a href="{{ route('donate', ['campaign_id' => $campaign->id]) }}" class="btn btn-sm btn-primary px-3 rounded-pill">
+                  Donasi Sekarang
+                </a>
               </div>
-              <div class="d-flex justify-content-between small mt-2">
-                <span class="text-primary fw-bold">Rp 21.000.000</span>
-                <span class="text-muted">Target: Rp 50.000.000</span>
-              </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-              <span class="small text-muted"><i class="far fa-clock me-1"></i> Sisa 14 hari</span>
-              <a href="{{ route('donate') }}?campaign_id=2" class="btn btn-sm btn-primary px-3 rounded-pill">
-                Donasi Sekarang
-              </a>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- Campaign Card 3 -->
-      <div class="col-lg-4 col-md-6">
-        <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden">
-          <div class="position-relative">
-            <img src="{{ asset('landing-assets/images/causes/causes3.jpg') }}" class="card-img-top" alt="Paket Sembako Lansia" style="height: 220px; object-fit: cover;">
-            <span class="badge bg-info text-dark position-absolute top-0 start-0 m-3 px-3 py-2">Kemanusiaan</span>
-          </div>
-          <div class="card-body p-4 d-flex flex-column">
-            <h5 class="card-title fw-bold">
-              <a href="{{ route('campaigns.show', 3) }}" class="text-dark text-decoration-none hover-primary">
-                Paket Pangan & Sembako untuk 500 Lansia Dhuafa Sebatang Kara
-              </a>
-            </h5>
-            <p class="card-text text-muted small mb-4 flex-grow-1">
-              Bantu para lansia tidak mampu agar dapat mencukupi kebutuhan makan sehat harian mereka dengan layak.
-            </p>
-            <div class="mb-3">
-              <div class="d-flex justify-content-between small text-muted mb-1">
-                <span>Terkumpul</span>
-                <span class="fw-bold text-dark">89%</span>
-              </div>
-              <div class="progress" style="height: 8px;">
-                <div class="progress-bar bg-success" role="progressbar" style="width: 89%"></div>
-              </div>
-              <div class="d-flex justify-content-between small mt-2">
-                <span class="text-success fw-bold">Rp 31.150.000</span>
-                <span class="text-muted">Target: Rp 35.000.000</span>
-              </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-              <span class="small text-muted"><i class="far fa-clock me-1"></i> Sisa 3 hari</span>
-              <a href="{{ route('donate') }}?campaign_id=3" class="btn btn-sm btn-primary px-3 rounded-pill">
-                Donasi Sekarang
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+      @endforeach
     </div>
 
     <div class="text-center mt-5">

@@ -14,18 +14,35 @@
             <p class="text-muted small">Pilih program donasi dan masukkan nominal bantuan terbaik Anda.</p>
           </div>
 
-          <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Simulasi Donasi Berhasil Dibuat! (Frontend Prototype)');">
+          @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+              <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          @endif
+
+          @if($errors->any())
+            <div class="alert alert-danger">
+              <ul class="mb-0 small">
+                @foreach($errors->all() as $error)
+                  <li>{{ $error }}</li>
+                @endforeach
+              </ul>
+            </div>
+          @endif
+
+          <form action="{{ route('donate.store') }}" method="POST">
             @csrf
 
             <!-- Program Selection -->
             <div class="mb-4">
               <label class="form-label fw-bold">Pilih Program Penggalangan Dana</label>
               <select class="form-select form-select-lg" name="campaign_id" required>
-                <option value="1" selected>Bantu Dek Alif Berjuang Melawan Kelainan Jantung Bawaan</option>
-                <option value="2">Renovasi Gedung Belajar SD Pelosok Negeri yang Nyaris Roboh</option>
-                <option value="3">Paket Pangan & Sembako untuk 500 Lansia Dhuafa Sebatang Kara</option>
-                <option value="4">Air Bersih untuk Warga Desa Kekeringan di Gunung Kidul</option>
-                <option value="5">Beasiswa Pendidikan Santri Yatim Penghafal Al-Quran</option>
+                @foreach($campaigns as $campaign)
+                  <option value="{{ $campaign->id }}" {{ (string) old('campaign_id', $selectedCampaignId) === (string) $campaign->id ? 'selected' : '' }}>
+                    {{ $campaign->title }}
+                  </option>
+                @endforeach
               </select>
             </div>
 
@@ -52,29 +69,29 @@
                   <button type="button" class="btn btn-outline-primary w-100 py-2 nominal-btn" onclick="setNominal(1000000)">Rp 1.000.000</button>
                 </div>
               </div>
-              <input type="number" id="nominalInput" name="amount" class="form-control form-control-lg mt-2" placeholder="Atau ketik nominal lainnya (min. 10.000)" value="50000" min="10000" required>
+              <input type="number" id="nominalInput" name="amount" class="form-control form-control-lg mt-2" placeholder="Atau ketik nominal lainnya (min. 10.000)" value="{{ old('amount', 50000) }}" min="10000" required>
             </div>
 
             <!-- Donor Information -->
             <h5 class="fw-bold border-bottom pb-2 mb-3 mt-4">Informasi Donatur</h5>
             <div class="mb-3">
               <label class="form-label fw-semibold">Nama Lengkap</label>
-              <input type="text" name="donor_name" class="form-control form-control-lg" placeholder="Masukkan nama Anda" value="Ahmad Fauzi" required>
+              <input type="text" name="donor_name" class="form-control form-control-lg" placeholder="Masukkan nama Anda" value="{{ old('donor_name') }}" required>
             </div>
 
             <div class="row g-3 mb-3">
               <div class="col-md-6">
                 <label class="form-label fw-semibold">Alamat Email</label>
-                <input type="email" name="donor_email" class="form-control" placeholder="nama@email.com" value="ahmad@example.com" required>
+                <input type="email" name="donor_email" class="form-control" placeholder="nama@email.com" value="{{ old('donor_email') }}" required>
               </div>
               <div class="col-md-6">
                 <label class="form-label fw-semibold">Nomor WhatsApp</label>
-                <input type="tel" name="donor_phone" class="form-control" placeholder="08123456789" value="081234567890" required>
+                <input type="tel" name="donor_phone" class="form-control" placeholder="08123456789" value="{{ old('donor_phone') }}">
               </div>
             </div>
 
             <div class="form-check mb-3">
-              <input class="form-check-input" type="checkbox" id="anonCheck">
+              <input class="form-check-input" type="checkbox" id="anonCheck" name="is_anonymous" value="1" {{ old('is_anonymous') ? 'checked' : '' }}>
               <label class="form-check-label text-muted small" for="anonCheck">
                 Sembunyikan nama saya pada halaman publik (sebagai <strong>Hamba Allah</strong>)
               </label>
@@ -82,7 +99,7 @@
 
             <div class="mb-4">
               <label class="form-label fw-semibold">Doa atau Pesan Dukungan (Opsional)</label>
-              <textarea name="notes" class="form-control" rows="3" placeholder="Tuliskan doa atau kata-kata semangat untuk penerima donasi..."></textarea>
+              <textarea name="notes" class="form-control" rows="3" placeholder="Tuliskan doa atau kata-kata semangat untuk penerima donasi...">{{ old('notes') }}</textarea>
             </div>
 
             <!-- Payment Method -->
@@ -90,25 +107,25 @@
             <div class="row g-2 mb-4">
               <div class="col-6">
                 <div class="border rounded-3 p-3 d-flex align-items-center gap-2">
-                  <input type="radio" name="payment_method" id="payQris" value="qris" checked>
+                  <input type="radio" name="payment_method" id="payQris" value="qris" {{ old('payment_method', 'qris') === 'qris' ? 'checked' : '' }}>
                   <label for="payQris" class="mb-0 fw-semibold cursor-pointer">QRIS (Gopay/OVO/ShopeePay)</label>
                 </div>
               </div>
               <div class="col-6">
                 <div class="border rounded-3 p-3 d-flex align-items-center gap-2">
-                  <input type="radio" name="payment_method" id="payBca" value="bca">
+                  <input type="radio" name="payment_method" id="payBca" value="bca" {{ old('payment_method') === 'bca' ? 'checked' : '' }}>
                   <label for="payBca" class="mb-0 fw-semibold cursor-pointer">Transfer Bank BCA</label>
                 </div>
               </div>
               <div class="col-6">
                 <div class="border rounded-3 p-3 d-flex align-items-center gap-2">
-                  <input type="radio" name="payment_method" id="payMandiri" value="mandiri">
+                  <input type="radio" name="payment_method" id="payMandiri" value="mandiri" {{ old('payment_method') === 'mandiri' ? 'checked' : '' }}>
                   <label for="payMandiri" class="mb-0 fw-semibold cursor-pointer">Transfer Mandiri</label>
                 </div>
               </div>
               <div class="col-6">
                 <div class="border rounded-3 p-3 d-flex align-items-center gap-2">
-                  <input type="radio" name="payment_method" id="payBri" value="bri">
+                  <input type="radio" name="payment_method" id="payBri" value="bri" {{ old('payment_method') === 'bri' ? 'checked' : '' }}>
                   <label for="payBri" class="mb-0 fw-semibold cursor-pointer">Transfer Bank BRI</label>
                 </div>
               </div>

@@ -9,6 +9,13 @@
 @endsection
 
 @section('content')
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
 <div class="row">
     <div class="col-12">
         <div class="card">
@@ -34,69 +41,46 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td>1</td>
-                                <td>
-                                    <strong>Bantu Dek Alif Berjuang Melawan Kelainan Jantung</strong>
-                                    <br><small class="text-muted"><i class="ti ti-calendar me-1"></i> Batas: 24 Nov 2026</small>
-                                </td>
-                                <td><span class="badge bg-danger">Medis</span></td>
-                                <td>Rp 60.000.000</td>
-                                <td class="text-success fw-bold">Rp 45.000.000</td>
-                                <td style="width: 140px;">
-                                    <div class="progress" style="height: 6px;">
-                                        <div class="progress-bar bg-primary" role="progressbar" style="width: 75%"></div>
-                                    </div>
-                                    <small class="text-muted">75%</small>
-                                </td>
-                                <td><span class="badge bg-success">Aktif</span></td>
-                                <td class="text-end">
-                                    <a href="{{ route('campaigns.show', 1) }}" target="_blank" class="btn btn-sm btn-outline-info" title="Lihat"><i class="ti ti-eye"></i></a>
-                                    <a href="#" class="btn btn-sm btn-outline-warning" title="Edit"><i class="ti ti-pencil"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>2</td>
-                                <td>
-                                    <strong>Renovasi Gedung Belajar SD Pelosok Negeri</strong>
-                                    <br><small class="text-muted"><i class="ti ti-calendar me-1"></i> Batas: 02 Des 2026</small>
-                                </td>
-                                <td><span class="badge bg-warning text-dark">Pendidikan</span></td>
-                                <td>Rp 50.000.000</td>
-                                <td class="text-success fw-bold">Rp 21.000.000</td>
-                                <td style="width: 140px;">
-                                    <div class="progress" style="height: 6px;">
-                                        <div class="progress-bar bg-warning" role="progressbar" style="width: 42%"></div>
-                                    </div>
-                                    <small class="text-muted">42%</small>
-                                </td>
-                                <td><span class="badge bg-success">Aktif</span></td>
-                                <td class="text-end">
-                                    <a href="{{ route('campaigns.show', 2) }}" target="_blank" class="btn btn-sm btn-outline-info" title="Lihat"><i class="ti ti-eye"></i></a>
-                                    <a href="#" class="btn btn-sm btn-outline-warning" title="Edit"><i class="ti ti-pencil"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>3</td>
-                                <td>
-                                    <strong>Paket Pangan & Sembako untuk 500 Lansia Dhuafa</strong>
-                                    <br><small class="text-muted"><i class="ti ti-calendar me-1"></i> Batas: 21 Nov 2026</small>
-                                </td>
-                                <td><span class="badge bg-info text-dark">Kemanusiaan</span></td>
-                                <td>Rp 35.000.000</td>
-                                <td class="text-success fw-bold">Rp 31.150.000</td>
-                                <td style="width: 140px;">
-                                    <div class="progress" style="height: 6px;">
-                                        <div class="progress-bar bg-success" role="progressbar" style="width: 89%"></div>
-                                    </div>
-                                    <small class="text-muted">89%</small>
-                                </td>
-                                <td><span class="badge bg-success">Aktif</span></td>
-                                <td class="text-end">
-                                    <a href="{{ route('campaigns.show', 3) }}" target="_blank" class="btn btn-sm btn-outline-info" title="Lihat"><i class="ti ti-eye"></i></a>
-                                    <a href="#" class="btn btn-sm btn-outline-warning" title="Edit"><i class="ti ti-pencil"></i></a>
-                                </td>
-                            </tr>
+                            @forelse($campaigns as $index => $campaign)
+                                <tr>
+                                    <td>{{ $index + 1 }}</td>
+                                    <td>
+                                        <strong>{{ $campaign->title }}</strong>
+                                        <br><small class="text-muted"><i class="ti ti-calendar me-1"></i> Batas: {{ $campaign->deadline->format('d M Y') }}</small>
+                                    </td>
+                                    <td><span class="badge {{ $campaign->category->badge_class ?? 'bg-primary' }}">{{ $campaign->category->name ?? 'Umum' }}</span></td>
+                                    <td>Rp {{ number_format($campaign->target_amount, 0, ',', '.') }}</td>
+                                    <td class="text-success fw-bold">Rp {{ number_format($campaign->collected_amount, 0, ',', '.') }}</td>
+                                    <td style="width: 140px;">
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar {{ $campaign->progress_percentage >= 80 ? 'bg-success' : 'bg-primary' }}" role="progressbar" style="width: {{ $campaign->progress_percentage }}%"></div>
+                                        </div>
+                                        <small class="text-muted">{{ $campaign->progress_percentage }}%</small>
+                                    </td>
+                                    <td>
+                                        @if($campaign->status === 'active')
+                                            <span class="badge bg-success">Aktif</span>
+                                        @elseif($campaign->status === 'completed')
+                                            <span class="badge bg-info text-dark">Selesai</span>
+                                        @else
+                                            <span class="badge bg-secondary">Ditutup</span>
+                                        @endif
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a href="{{ route('campaigns.show', $campaign) }}" target="_blank" class="btn btn-sm btn-outline-info" title="Lihat"><i class="ti ti-eye"></i></a>
+                                        <a href="{{ route('admin.campaigns.edit', $campaign) }}" class="btn btn-sm btn-outline-warning" title="Edit"><i class="ti ti-pencil"></i></a>
+                                        <form action="{{ route('admin.campaigns.destroy', $campaign) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus program ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="ti ti-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted py-4">Belum ada program penggalangan dana.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>

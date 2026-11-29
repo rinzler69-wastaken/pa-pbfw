@@ -40,8 +40,8 @@
                 <span class="online-icon position-absolute end-0"><i class="mdi mdi-record text-success"></i></span>
             </div>
             <div class="media-body ms-2 user-detail align-self-center">
-                <h5 class="font-14 m-0 fw-bold">Admin Galang Dana</h5>  
-                <p class="opacity-50 mb-0">admin@peduli.org</p>          
+                <h5 class="font-14 m-0 fw-bold">{{ auth()->user()->name ?? 'Admin Galang Dana' }}</h5>  
+                <p class="opacity-50 mb-0">{{ auth()->user()->email ?? 'admin@peduli.org' }}</p>          
             </div>                    
         </div>
 
@@ -107,7 +107,7 @@
                             <img src="{{ asset('admin-assets/images/users/user-4.jpg') }}" alt="profile-user" class="rounded-circle me-2 thumb-sm" />
                             <div>
                                 <small class="d-none d-md-block font-11">Administrator</small>
-                                <span class="d-none d-md-block fw-semibold font-12">Admin Donasi <i
+                                <span class="d-none d-md-block fw-semibold font-12">{{ auth()->user()->name ?? 'Admin Donasi' }} <i
                                         class="mdi mdi-chevron-down"></i></span>
                             </div>
                         </div>
@@ -115,7 +115,10 @@
                     <div class="dropdown-menu dropdown-menu-end">
                         <a class="dropdown-item" href="{{ route('home') }}"><i class="ti ti-home font-16 me-1 align-text-bottom"></i> Web Depan</a>
                         <div class="dropdown-divider mb-0"></div>
-                        <a class="dropdown-item text-danger" href="#"><i class="ti ti-power font-16 me-1 align-text-bottom"></i> Logout</a>
+                        <form action="{{ route('admin.logout') }}" method="POST" class="d-inline">
+                            @csrf
+                            <button type="submit" class="dropdown-item text-danger"><i class="ti ti-power font-16 me-1 align-text-bottom"></i> Logout</button>
+                        </form>
                     </div>
                 </li>
             </ul>
