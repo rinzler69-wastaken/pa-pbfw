@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Mail\DonationReceiptMail;
 use App\Models\Campaign;
 use App\Models\Category;
 use App\Models\Donation;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
@@ -23,10 +25,13 @@ class ExampleTest extends TestCase
         $this->get('/campaigns?category=medis-kesehatan')->assertStatus(200);
         $this->get('/campaigns/' . Campaign::first()->id)->assertStatus(200);
         $this->get('/donate')->assertStatus(200);
+        $this->get('/donate/receipts')->assertStatus(200);
     }
 
-    public function test_public_donation_can_be_submitted(): void
+    public function test_public_donation_can_be_submitted_and_generates_receipt_with_email(): void
     {
+        Mail::fake();
+
         $this->seed(DatabaseSeeder::class);
         $campaign = Campaign::first();
 
@@ -41,14 +46,32 @@ class ExampleTest extends TestCase
             'payment_method' => 'qris',
         ]);
 
-        $response->assertRedirect(route('donate', ['campaign_id' => $campaign->id]));
+        $donation = Donation::where('donor_email', 'donor@example.com')->latest('id')->firstOrFail();
+
+        $response->assertRedirect(route('donate.receipt', $donation));
         $this->assertDatabaseHas('donations', [
+            'id' => $donation->id,
             'campaign_id' => $campaign->id,
             'donor_name' => 'Test Donor',
             'amount' => 100000,
             'is_anonymous' => true,
             'status' => 'pending',
         ]);
+
+        Mail::assertSent(DonationReceiptMail::class, function ($mail) use ($donation) {
+            return $mail->hasTo('donor@example.com') && $mail->donation->id === $donation->id;
+        });
+
+        $this->get(route('donate.receipt', $donation))
+            ->assertStatus(200)
+            ->assertSee('#KW-' . str_pad($donation->id, 4, '0', STR_PAD_LEFT));
+
+        $this->get(route('donate.receipts', ['email' => 'donor@example.com']))
+            ->assertStatus(200)
+            ->assertSee('#KW-' . str_pad($donation->id, 4, '0', STR_PAD_LEFT));
+
+        $this->post(route('donate.receipt.email', $donation))->assertRedirect();
+        Mail::assertSent(DonationReceiptMail::class, 2);
     }
 
     public function test_admin_routes_require_authentication_and_login_works(): void

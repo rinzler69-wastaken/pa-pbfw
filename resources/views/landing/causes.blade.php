@@ -1,4 +1,4 @@
-@extends('layouts.landing')
+@extends('landing.layout.app')
 
 @section('title', 'Daftar Program Donasi - Penggalangan Dana Online')
 

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\DonationReceiptMail;
 use App\Models\Campaign;
 use App\Models\Donation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class DonationController extends Controller
 {
@@ -34,10 +36,45 @@ class DonationController extends Controller
         $validated['is_anonymous'] = $request->boolean('is_anonymous');
         $validated['status'] = 'pending';
 
-        Donation::create($validated);
+        $donation = Donation::create($validated);
+
+        try {
+            Mail::to($donation->donor_email)->send(new DonationReceiptMail($donation));
+        } catch (\Throwable $e) {
+            // Mail failure should not block donation submission
+        }
 
         return redirect()
-            ->route('donate', ['campaign_id' => $validated['campaign_id']])
-            ->with('success', 'Terima kasih! Donasi Anda sebesar Rp ' . number_format($validated['amount'], 0, ',', '.') . ' telah tercatat dan sedang menunggu verifikasi admin.');
+            ->route('donate.receipt', $donation)
+            ->with('success', 'Terima kasih! Donasi Anda sebesar Rp ' . number_format($validated['amount'], 0, ',', '.') . ' telah tercatat dan bukti kwitansi telah dikirim ke ' . $donation->donor_email . '.');
+    }
+
+    public function receipt(Donation $donation)
+    {
+        $donation->load('campaign');
+
+        return view('landing.receipt', compact('donation'));
+    }
+
+    public function sendReceiptEmail(Donation $donation)
+    {
+        Mail::to($donation->donor_email)->send(new DonationReceiptMail($donation));
+
+        return back()->with('success', 'Bukti kwitansi berhasil dikirim ulang ke email ' . $donation->donor_email . '.');
+    }
+
+    public function receipts(Request $request)
+    {
+        $email = $request->query('email');
+        $donations = collect();
+
+        if ($email) {
+            $donations = Donation::with('campaign')
+                ->where('donor_email', $email)
+                ->latest()
+                ->get();
+        }
+
+        return view('landing.receipts', compact('email', 'donations'));
     }
 }

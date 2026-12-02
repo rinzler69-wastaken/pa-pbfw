@@ -1,4 +1,4 @@
-@extends('layouts.landing')
+@extends('landing.layout.app')
 
 @section('title', 'Formulir Donasi Online')
 
@@ -142,10 +142,10 @@
 </div>
 @endsection
 
-@push('scripts')
+@section('scripts')
 <script>
 function setNominal(amount) {
   document.getElementById('nominalInput').value = amount;
 }
 </script>
-@endpush
+@endsection

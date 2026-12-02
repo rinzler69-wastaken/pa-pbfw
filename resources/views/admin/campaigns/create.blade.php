@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('admin.layout.app')
 
 @section('title', 'Buat Program Donasi Baru - Admin')
 @section('page-title', 'Tambah Program Penggalangan Dana')

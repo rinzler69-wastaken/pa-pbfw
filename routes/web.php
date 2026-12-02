@@ -23,6 +23,9 @@ Route::get('/campaigns/{campaign}', [LandingController::class, 'show'])->name('c
 
 Route::get('/donate', [DonationController::class, 'create'])->name('donate');
 Route::post('/donate', [DonationController::class, 'store'])->name('donate.store');
+Route::get('/donate/receipts', [DonationController::class, 'receipts'])->name('donate.receipts');
+Route::get('/donate/receipt/{donation}', [DonationController::class, 'receipt'])->name('donate.receipt');
+Route::post('/donate/receipt/{donation}/send-email', [DonationController::class, 'sendReceiptEmail'])->name('donate.receipt.email');
 
 
 // ==========================================

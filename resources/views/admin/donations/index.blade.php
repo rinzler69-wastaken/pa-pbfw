@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('admin.layout.app')
 
 @section('title', 'Riwayat Transaksi Donasi - Admin')
 @section('page-title', 'Kelola Transaksi & Riwayat Donasi')
@@ -72,6 +72,7 @@
                                         @endif
                                     </td>
                                     <td class="text-end text-nowrap">
+                                        <a href="{{ route('donate.receipt', $donation) }}" target="_blank" class="btn btn-sm btn-outline-info" title="Lihat Kwitansi"><i class="ti ti-receipt"></i></a>
                                         @if($donation->status === 'pending')
                                             <form action="{{ route('admin.donations.verify', $donation) }}" method="POST" class="d-inline">
                                                 @csrf
@@ -83,8 +84,6 @@
                                                 @method('PATCH')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Tolak"><i class="ti ti-x"></i></button>
                                             </form>
-                                        @else
-                                            <span class="text-muted small">-</span>
                                         @endif
                                     </td>
                                 </tr>
