@@ -34,7 +34,7 @@ class CampaignController extends Controller
             'deadline' => ['required', 'date'],
             'summary' => ['required', 'string', 'max:500'],
             'description' => ['required', 'string'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'max:10240'],
         ]);
 
         $imagePath = 'volunteers-working-for-charity-foundation-2021-09-01-15-27-14-utc.jpg';
@@ -79,7 +79,7 @@ class CampaignController extends Controller
             'status' => ['required', 'in:active,completed,closed'],
             'summary' => ['required', 'string', 'max:500'],
             'description' => ['required', 'string'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'max:10240'],
         ]);
 
         $data = [

@@ -13,7 +13,4 @@
 <link rel="stylesheet" href="{{ asset('landing-assets/css/default.css') }}">
 <!-- Custom CSS -->
 <link rel="stylesheet" href="{{ asset('landing-assets/css/styles.css') }}">
-
-<!-- Font Awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 @yield('styles')
