@@ -68,7 +68,7 @@ ol, ul,  li {
 body {
     background-color: #fff;
     color: #7E838B;
-    font-family: 'Poppins', Sans-serif; 
+    font-family: 'Inter', sans-serif; 
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.5;
@@ -226,7 +226,7 @@ section, .section-padding {
 /* Btn */
 .btn-primary, .btn-secondary, .btn1, .btn2{
   background-color: #FF6D12;
-  font-family: 'Poppins', Sans-serif; 
+  font-family: 'Inter', sans-serif; 
   font-size: 15px;
   font-weight: 400;
   line-height: 1.5rem;
@@ -267,7 +267,7 @@ section, .section-padding {
 }
 
 /* Font Family */
-.poppins{font-family: 'Poppins', Sans-serif; }
+.inter{font-family: 'Inter', sans-serif; }
 .playfair {font-family: "Playfair Display", serif;;}
 
 /* Form Control */

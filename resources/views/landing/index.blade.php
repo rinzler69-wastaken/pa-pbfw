@@ -159,8 +159,8 @@
       <div class="col-md-4">
         <div class="p-4 bg-white rounded-4 shadow-sm h-100">
           <div class="mb-3">
-            <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle fs-3" style="width: 70px; height: 70px;">
-              <i class="fas fa-search"></i>
+            <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle" style="width: 70px; height: 70px;">
+              <span class="material-symbols-outlined" style="font-size: 32px;">search</span>
             </span>
           </div>
           <h5 class="fw-bold mb-2">1. Pilih Program</h5>
@@ -171,8 +171,8 @@
       <div class="col-md-4">
         <div class="p-4 bg-white rounded-4 shadow-sm h-100">
           <div class="mb-3">
-            <span class="d-inline-flex align-items-center justify-content-center bg-warning text-dark rounded-circle fs-3" style="width: 70px; height: 70px;">
-              <i class="fas fa-wallet"></i>
+            <span class="d-inline-flex align-items-center justify-content-center bg-warning text-dark rounded-circle" style="width: 70px; height: 70px;">
+              <span class="material-symbols-outlined" style="font-size: 32px;">account_balance_wallet</span>
             </span>
           </div>
           <h5 class="fw-bold mb-2">2. Salurkan Dana</h5>
@@ -183,8 +183,8 @@
       <div class="col-md-4">
         <div class="p-4 bg-white rounded-4 shadow-sm h-100">
           <div class="mb-3">
-            <span class="d-inline-flex align-items-center justify-content-center bg-success text-white rounded-circle fs-3" style="width: 70px; height: 70px;">
-              <i class="fas fa-file-invoice-dollar"></i>
+            <span class="d-inline-flex align-items-center justify-content-center bg-success text-white rounded-circle" style="width: 70px; height: 70px;">
+              <span class="material-symbols-outlined" style="font-size: 32px;">receipt_long</span>
             </span>
           </div>
           <h5 class="fw-bold mb-2">3. Pantau Laporan</h5>
@@ -197,13 +197,13 @@
 <!-- How It Works Section End -->
 
 <!-- Call to Action Banner Start -->
-<section class="py-5 bg-primary text-white text-center">
+<section class="py-5 bg-warning text-dark text-center">
   <div class="container py-3">
     <h2 class="display-6 fw-bold mb-3">Siap Menjadi Jembatan Kebaikan Hari Ini?</h2>
-    <p class="lead mb-4 text-white-50 mx-auto" style="max-width: 650px;">
+    <p class="lead mb-4 text-dark mx-auto opacity-75" style="max-width: 650px;">
       Berapapun donasi yang kamu sisihkan, itu adalah secercah harapan besar bagi saudara kita.
     </p>
-    <a href="{{ route('donate') }}" class="btn btn-warning btn-lg px-5 py-3 fw-bold text-dark shadow rounded-pill">
+    <a href="{{ route('donate') }}" class="btn btn-dark btn-lg px-5 py-3 fw-bold text-white shadow rounded-pill">
       Salurkan Bantuan Sekarang <i class="fas fa-arrow-right ms-2"></i>
     </a>
   </div>
