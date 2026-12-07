@@ -2,6 +2,90 @@
 
 @section('title', 'Beranda - Platform Penggalangan Dana & Donasi Peduli Sesama')
 
+@section('styles')
+<style>
+  .hero-showcase {
+    position: relative;
+    height: 360px;
+    overflow: hidden;
+    border-radius: 0.75rem;
+  }
+
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .hero-slide-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.06);
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-slide.is-active .hero-slide-img {
+    transform: scale(1);
+  }
+
+  .hero-slide-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.1) 0%, rgba(15, 23, 42, 0.55) 100%);
+  }
+
+  .hero-slide-card {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    width: 88%;
+    transform: translate(-50%, 12px);
+    opacity: 0;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+                opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+  }
+
+  .hero-slide.is-active .hero-slide-card {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+
+  .hero-showcase-dots {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 5;
+    display: flex;
+    gap: 6px;
+  }
+
+  .hero-showcase-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    transition: width 0.3s ease, background-color 0.3s ease;
+  }
+
+  .hero-showcase-dot.is-active {
+    width: 24px;
+    background: #FF6D12;
+  }
+</style>
+@endsection
+
 @section('content')
 <!-- Hero / Banner Section Start -->
 <section class="banner-section position-relative py-5" style="background: linear-gradient(135deg, #1f2937 0%, #111827 100%); min-height: 520px;">
@@ -26,21 +110,47 @@
       </div>
       <div class="col-lg-5 d-none d-lg-block text-center">
         <div class="position-relative p-3 bg-white bg-opacity-10 rounded-4 border border-secondary shadow-lg">
-          <img src="{{ asset('landing-assets/images/volunteers-working-for-charity-foundation-2021-09-01-15-27-14-utc.jpg') }}" alt="Charity Banner" class="img-fluid rounded-3 shadow" style="max-height: 360px; width: 100%; object-fit: cover;">
-          @if($urgentCampaign)
-            <div class="position-absolute bottom-0 start-50 translate-middle-x mb-4 bg-white p-3 rounded-3 shadow text-dark text-start" style="width: 85%;">
-              <div class="d-flex align-items-center justify-content-between mb-1">
-                <span class="fw-bold text-primary small text-truncate me-2">{{ $urgentCampaign->title }}</span>
-                <span class="badge bg-danger">{{ $urgentCampaign->days_left }} Hari Lagi</span>
-              </div>
-              <div class="progress" style="height: 10px;">
-                <div class="progress-bar bg-success" role="progressbar" style="width: {{ $urgentCampaign->progress_percentage }}%;" aria-valuenow="{{ $urgentCampaign->progress_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
-              </div>
-              <div class="d-flex justify-content-between mt-2 small">
-                <span class="text-muted">Terkumpul: <strong>Rp {{ number_format($urgentCampaign->collected_amount, 0, ',', '.') }}</strong></span>
-                <span class="text-muted">Target: <strong>Rp {{ number_format($urgentCampaign->target_amount, 0, ',', '.') }}</strong></span>
-              </div>
+          @if($featuredCampaigns->isNotEmpty())
+            <div class="hero-showcase" id="heroCampaignShowcase">
+              @if($featuredCampaigns->count() > 1)
+                <div class="hero-showcase-dots" role="tablist" aria-label="Program unggulan">
+                  @foreach($featuredCampaigns as $index => $campaign)
+                    <button type="button"
+                            class="hero-showcase-dot {{ $index === 0 ? 'is-active' : '' }}"
+                            data-slide-index="{{ $index }}"
+                            aria-label="Tampilkan {{ $campaign->title }}"></button>
+                  @endforeach
+                </div>
+              @endif
+
+              @foreach($featuredCampaigns as $index => $campaign)
+                <a href="{{ route('campaigns.show', $campaign) }}"
+                   class="hero-slide text-decoration-none {{ $index === 0 ? 'is-active' : '' }}">
+                  <img src="{{ $campaign->image_url }}" alt="{{ $campaign->title }}" class="hero-slide-img">
+                  <div class="hero-slide-overlay"></div>
+                  <div class="hero-slide-card bg-white p-3 rounded-3 shadow text-dark text-start">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <span class="fw-bold small text-truncate me-2" style="color: #FF6D12;">{{ $campaign->title }}</span>
+                      <span class="badge bg-danger flex-shrink-0">{{ $campaign->days_left }} Hari Lagi</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                      <div class="progress-bar {{ $campaign->progress_percentage >= 80 ? 'bg-success' : 'bg-primary' }}"
+                           role="progressbar"
+                           style="width: {{ $campaign->progress_percentage }}%;"
+                           aria-valuenow="{{ $campaign->progress_percentage }}"
+                           aria-valuemin="0"
+                           aria-valuemax="100"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2 small">
+                      <span class="text-muted">Terkumpul: <strong class="text-dark">Rp {{ number_format($campaign->collected_amount, 0, ',', '.') }}</strong></span>
+                      <span class="text-muted">Target: <strong class="text-dark">Rp {{ number_format($campaign->target_amount, 0, ',', '.') }}</strong></span>
+                    </div>
+                  </div>
+                </a>
+              @endforeach
             </div>
+          @else
+            <img src="{{ asset('landing-assets/images/volunteers-working-for-charity-foundation-2021-09-01-15-27-14-utc.jpg') }}" alt="Charity Banner" class="img-fluid rounded-3 shadow" style="max-height: 360px; width: 100%; object-fit: cover;">
           @endif
         </div>
       </div>
@@ -99,7 +209,7 @@
           <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden">
             <div class="position-relative">
               <img src="{{ $campaign->image_url }}" class="card-img-top" alt="{{ $campaign->title }}" style="height: 220px; object-fit: cover;">
-              <span class="badge {{ $campaign->category->badge_class ?? 'bg-primary' }} position-absolute top-0 start-0 m-3 px-3 py-2">
+              <span class="badge {{ ($campaign->category->slug ?? '') === 'kemanusiaan' ? 'badge-kemanusiaan' : ($campaign->category->badge_class ?? 'bg-primary') }} badge-campaign position-absolute top-0 start-0 m-3 px-3 py-2">
                 {{ $campaign->category->name ?? 'Umum' }}
               </span>
             </div>
@@ -197,16 +307,71 @@
 <!-- How It Works Section End -->
 
 <!-- Call to Action Banner Start -->
-<section class="py-5 bg-warning text-dark text-center">
+<section class="py-5 bg-primary text-white text-center">
   <div class="container py-3">
-    <h2 class="display-6 fw-bold mb-3">Siap Menjadi Jembatan Kebaikan Hari Ini?</h2>
-    <p class="lead mb-4 text-dark mx-auto opacity-75" style="max-width: 650px;">
+    <h2 class="display-6 fw-bold mb-3 text-white">Siap Menjadi Jembatan Kebaikan Hari Ini?</h2>
+    <p class="lead mb-4 text-white mx-auto" style="max-width: 650px; opacity: 0.9;">
       Berapapun donasi yang kamu sisihkan, itu adalah secercah harapan besar bagi saudara kita.
     </p>
-    <a href="{{ route('donate') }}" class="btn btn-dark btn-lg px-5 py-3 fw-bold text-white shadow rounded-pill">
+    <a href="{{ route('donate') }}" class="btn btn-cta-cream btn-lg px-5 py-3 fw-bold rounded-pill">
       Salurkan Bantuan Sekarang <i class="fas fa-arrow-right ms-2"></i>
     </a>
   </div>
 </section>
 <!-- Call to Action Banner End -->
+@endsection
+
+@section('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const showcase = document.getElementById('heroCampaignShowcase');
+  if (!showcase) return;
+
+  const slides = showcase.querySelectorAll('.hero-slide');
+  const dots = showcase.querySelectorAll('.hero-showcase-dot');
+  if (slides.length <= 1) return;
+
+  let current = 0;
+  let timer = null;
+
+  function showSlide(index) {
+    slides[current].classList.remove('is-active');
+    if (dots[current]) dots[current].classList.remove('is-active');
+
+    current = (index + slides.length) % slides.length;
+
+    slides[current].classList.add('is-active');
+    if (dots[current]) dots[current].classList.add('is-active');
+  }
+
+  function startAutoplay() {
+    stopAutoplay();
+    timer = setInterval(function () {
+      showSlide(current + 1);
+    }, 5000);
+  }
+
+  function stopAutoplay() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  dots.forEach(function (dot) {
+    dot.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const idx = parseInt(dot.getAttribute('data-slide-index'), 10);
+      showSlide(idx);
+      startAutoplay();
+    });
+  });
+
+  showcase.addEventListener('mouseenter', stopAutoplay);
+  showcase.addEventListener('mouseleave', startAutoplay);
+
+  startAutoplay();
+});
+</script>
 @endsection

@@ -38,7 +38,7 @@
       <div class="header-nav-inner d-flex justify-content-between align-items-center">
         <div class="header-logo">
           <a href="{{ route('home') }}" class="d-flex align-items-center text-decoration-none">
-            <img src="{{ asset('landing-assets/images/logo1.png') }}" alt="Logo" style="max-height: 46px;">
+            <img src="{{ asset('landing-assets/images/logo.svg') }}" alt="Logo" style="max-height: 46px;">
           </a>
         </div>
 

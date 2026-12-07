@@ -23,7 +23,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Kemanusiaan',
                 'slug' => 'kemanusiaan',
-                'badge_class' => 'bg-info text-dark',
+                'badge_class' => 'badge-kemanusiaan',
             ],
             [
                 'name' => 'Infrastruktur Sosial',

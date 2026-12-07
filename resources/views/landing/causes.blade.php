@@ -37,7 +37,7 @@
         <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden">
           <div class="position-relative">
             <img src="{{ $campaign->image_url }}" class="card-img-top" alt="{{ $campaign->title }}" style="height: 220px; object-fit: cover;">
-            <span class="badge {{ $campaign->category->badge_class ?? 'bg-primary' }} position-absolute top-0 start-0 m-3 px-3 py-2">
+            <span class="badge {{ ($campaign->category->slug ?? '') === 'kemanusiaan' ? 'badge-kemanusiaan' : ($campaign->category->badge_class ?? 'bg-primary') }} badge-campaign position-absolute top-0 start-0 m-3 px-3 py-2">
               {{ $campaign->category->name ?? 'Umum' }}
             </span>
           </div>

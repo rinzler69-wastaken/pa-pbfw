@@ -5,7 +5,7 @@
       <div class="row g-4">
         <div class="col-lg-4 col-md-6">
           <div class="footer-about">
-            <img src="{{ asset('landing-assets/images/logo-w.png') }}" alt="Logo Footer" class="mb-3" style="max-height: 42px;">
+            <img src="{{ asset('landing-assets/images/logo-w.svg') }}" alt="Logo Footer" class="mb-3" style="max-height: 42px;">
             <p class="text-white" style="color: #ffffff !important;">
               Wadah gotong royong dan penggalangan dana online transparan untuk membantu sesama yang membutuhkan bantuan medis, pendidikan, bencana alam, dan kemanusiaan.
             </p>
@@ -22,11 +22,11 @@
           <div class="footer-links">
             <h5 class="text-white mb-3" style="color: #ffffff !important;">Navigasi</h5>
             <ul class="list-unstyled">
-              <li class="mb-2"><a href="{{ route('home') }}" class="text-white text-decoration-none" style="color: #ffffff !important;">Beranda</a></li>
-              <li class="mb-2"><a href="{{ route('campaigns.index') }}" class="text-white text-decoration-none" style="color: #ffffff !important;">Program Donasi</a></li>
-              <li class="mb-2"><a href="{{ route('donate') }}" class="text-white text-decoration-none" style="color: #ffffff !important;">Cara Donasi</a></li>
-              <li class="mb-2"><a href="{{ route('donate.receipts') }}" class="text-white text-decoration-none" style="color: #ffffff !important;">Cek Kwitansi</a></li>
-              <li class="mb-2"><a href="{{ route('admin.dashboard') }}" class="text-white text-decoration-none" style="color: #ffffff !important;">Admin Panel</a></li>
+              <li class="mb-2"><a href="{{ route('home') }}" class="text-decoration-none">Beranda</a></li>
+              <li class="mb-2"><a href="{{ route('campaigns.index') }}" class="text-decoration-none">Program Donasi</a></li>
+              <li class="mb-2"><a href="{{ route('donate') }}" class="text-decoration-none">Cara Donasi</a></li>
+              <li class="mb-2"><a href="{{ route('donate.receipts') }}" class="text-decoration-none">Cek Kwitansi</a></li>
+              <li class="mb-2"><a href="{{ route('admin.dashboard') }}" class="text-decoration-none">Admin Panel</a></li>
             </ul>
           </div>
         </div>
