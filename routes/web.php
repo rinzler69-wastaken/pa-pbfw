@@ -26,6 +26,8 @@ Route::post('/donate', [DonationController::class, 'store'])->name('donate.store
 Route::get('/donate/receipts', [DonationController::class, 'receipts'])->name('donate.receipts');
 Route::get('/donate/receipt/{donation}', [DonationController::class, 'receipt'])->name('donate.receipt');
 Route::post('/donate/receipt/{donation}/send-email', [DonationController::class, 'sendReceiptEmail'])->name('donate.receipt.email');
+Route::post('/donate/receipt/{donation}/sync-status', [DonationController::class, 'syncStatus'])->name('donate.receipt.sync');
+Route::post('/midtrans/notification', [DonationController::class, 'notification'])->name('midtrans.notification');
 
 
 // ==========================================

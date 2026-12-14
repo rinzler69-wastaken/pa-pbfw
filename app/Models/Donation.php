@@ -17,11 +17,18 @@ class Donation extends Model
         'payment_method',
         'notes',
         'status',
+        'midtrans_order_id',
+        'snap_token',
+        'midtrans_transaction_id',
+        'midtrans_payment_type',
+        'midtrans_transaction_status',
+        'paid_at',
     ];
 
     protected $casts = [
         'is_anonymous' => 'boolean',
         'amount' => 'integer',
+        'paid_at' => 'datetime',
     ];
 
     public function campaign(): BelongsTo

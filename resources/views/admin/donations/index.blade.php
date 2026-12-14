@@ -53,7 +53,12 @@
                         <tbody>
                             @forelse($donations as $donation)
                                 <tr>
-                                    <td><code>#DON-{{ str_pad($donation->id, 4, '0', STR_PAD_LEFT) }}</code></td>
+                                    <td>
+                                        <code>#DON-{{ str_pad($donation->id, 4, '0', STR_PAD_LEFT) }}</code>
+                                        @if($donation->midtrans_order_id)
+                                            <br><small class="text-muted">{{ $donation->midtrans_order_id }}</small>
+                                        @endif
+                                    </td>
                                     <td>{{ $donation->created_at->format('d M Y, H:i') }}</td>
                                     <td>
                                         <strong>{{ $donation->display_name }}</strong>

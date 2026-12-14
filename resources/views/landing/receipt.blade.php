@@ -104,6 +104,13 @@
           </div>
         @endif
 
+        @if(session('error'))
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        @endif
+
         <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white receipt-card">
           <!-- Print-only Organization Letterhead -->
           <div class="receipt-print-header">
@@ -148,8 +155,14 @@
             <div class="col-md-6">
               <div class="p-3 bg-light rounded-3 h-100">
                 <small class="text-muted d-block mb-1">Metode Pembayaran</small>
-                <div class="fw-bold text-dark text-uppercase">{{ $donation->payment_method }}</div>
-                <small class="text-muted">Dicatat oleh sistem penggalangan dana</small>
+                <div class="fw-bold text-dark text-uppercase">
+                  {{ $donation->midtrans_payment_type ? str_replace('_', ' ', $donation->midtrans_payment_type) : $donation->payment_method }}
+                </div>
+                @if($donation->midtrans_order_id)
+                  <small class="text-muted d-block">Order ID: <code>{{ $donation->midtrans_order_id }}</code></small>
+                @else
+                  <small class="text-muted">Dicatat oleh sistem penggalangan dana</small>
+                @endif
               </div>
             </div>
           </div>
@@ -177,6 +190,26 @@
               </tbody>
             </table>
           </div>
+
+          @if($donation->status === 'pending' && $donation->snap_token && $midtransConfigured)
+            <div class="p-3 mb-4 rounded-3 border border-warning bg-warning bg-opacity-10 d-flex flex-wrap justify-content-between align-items-center gap-3 receipt-actions">
+              <div>
+                <div class="fw-bold text-dark">Selesaikan Pembayaran via Midtrans</div>
+                <small class="text-muted">Pilih QRIS, Virtual Account, E-Wallet, atau Kartu melalui popup pembayaran aman Midtrans.</small>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="payWithMidtransBtn" class="btn btn-primary fw-semibold">
+                  <i class="fas fa-credit-card me-1"></i> Bayar Sekarang
+                </button>
+                <form action="{{ route('donate.receipt.sync', $donation) }}" method="POST" class="d-inline">
+                  @csrf
+                  <button type="submit" class="btn btn-outline-secondary">
+                    <i class="fas fa-sync-alt me-1"></i> Cek Status
+                  </button>
+                </form>
+              </div>
+            </div>
+          @endif
 
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top receipt-actions">
             <div class="d-flex flex-wrap gap-2">
@@ -215,3 +248,53 @@
   </div>
 </div>
 @endsection
+
+@if($donation->status === 'pending' && $donation->snap_token && $midtransConfigured)
+@section('scripts')
+<script src="{{ $snapJsUrl }}" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const payBtn = document.getElementById('payWithMidtransBtn');
+  if (!payBtn || typeof window.snap === 'undefined') return;
+
+  function syncMidtransStatus() {
+    return fetch('{{ route('donate.receipt.sync', $donation) }}', {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      }
+    })
+    .catch(function () {})
+    .finally(function () {
+      window.location.reload();
+    });
+  }
+
+  function openSnap() {
+    window.snap.pay('{{ $donation->snap_token }}', {
+      onSuccess: function () {
+        syncMidtransStatus();
+      },
+      onPending: function () {
+        syncMidtransStatus();
+      },
+      onError: function () {
+        alert('Pembayaran gagal diproses. Silakan coba lagi.');
+      },
+      onClose: function () {
+        // User closed popup without finishing; keep button available
+      }
+    });
+  }
+
+  payBtn.addEventListener('click', openSnap);
+
+  @if(session('open_snap'))
+    openSnap();
+  @endif
+});
+</script>
+@endsection
+@endif
