@@ -2,18 +2,39 @@
 
 @section('title', 'Detail Program Donasi - ' . $campaign->title)
 
+@section('styles')
+<style>
+  .page-banner {
+    min-height: 220px;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+
+  .page-banner .breadcrumb {
+    min-height: auto;
+    background-image: none;
+    background-attachment: scroll;
+  }
+</style>
+@endsection
+
 @section('content')
-<div class="py-4 bg-light border-bottom">
+<section class="page-banner d-flex align-items-center py-5 text-white" style="background-image: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(15, 23, 42, 0.68) 100%), url('{{ $campaign->image_url }}');">
   <div class="container">
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb mb-0 small">
-        <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none">Beranda</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('campaigns.index') }}" class="text-decoration-none">Program Donasi</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ \Illuminate\Support\Str::limit($campaign->title, 40) }}</li>
+    <nav aria-label="breadcrumb" style="--bs-breadcrumb-divider-color: rgba(255, 255, 255, 0.55);">
+      <ol class="breadcrumb mb-2 small">
+        <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-white-50 text-decoration-none">Beranda</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('campaigns.index') }}" class="text-white-50 text-decoration-none">Program Donasi</a></li>
+        <li class="breadcrumb-item active text-white" aria-current="page">{{ \Illuminate\Support\Str::limit($campaign->title, 45) }}</li>
       </ol>
     </nav>
+    <span class="badge {{ ($campaign->category->slug ?? '') === 'kemanusiaan' ? 'badge-kemanusiaan' : ($campaign->category->badge_class ?? 'bg-primary') }} badge-campaign px-3 py-2 mb-2">
+      {{ $campaign->category->name ?? 'Umum' }}
+    </span>
+    <h1 class="h3 fw-bold text-white mb-0">{{ $campaign->title }}</h1>
   </div>
-</div>
+</section>
 
 <div class="container py-5">
   <div class="row g-4">
@@ -66,7 +87,7 @@
 
     <!-- Sidebar Donation Box -->
     <div class="col-lg-4">
-      <div class="card border-0 shadow rounded-4 p-4 sticky-top" style="top: 100px;">
+      <div class="card border-0 shadow rounded-4 p-4 sticky-top" style="top: 100px; z-index: 10;">
         <span class="text-muted small">Dana Terkumpul</span>
         <h3 class="fw-bold text-primary mb-1">Rp {{ number_format($campaign->collected_amount, 0, ',', '.') }}</h3>
         <p class="small text-muted mb-3">dari target <strong>Rp {{ number_format($campaign->target_amount, 0, ',', '.') }}</strong></p>

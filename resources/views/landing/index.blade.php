@@ -257,7 +257,7 @@
 <!-- Featured Campaigns Section End -->
 
 <!-- How It Works Section Start -->
-<section class="py-5 bg-light" id="about-section">
+<section class="py-5 bg-light" id="transparansi-section">
   <div class="container py-4">
     <div class="text-center mb-5">
       <span class="text-primary text-uppercase fw-bold small">Alur Donasi</span>

@@ -1,5 +1,5 @@
 <!-- Header Section Start -->
-<header class="position-relative z-3">
+<header class="position-relative" style="z-index: 1030;">
   <!-- Top Bar -->
   <div class="header-top py-2 bg-secondary text-white">
     <div class="container">
@@ -59,7 +59,7 @@
                 <a class="nav-link text fw-bold" href="{{ route('home') }}#about-section">Tentang Kami</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link text fw-bold" href="{{ route('home') }}#stat-section">Transparansi</a>
+                <a class="nav-link text fw-bold" href="{{ route('home') }}#transparansi-section">Transparansi</a>
               </li>
               <li class="nav-item">
                 <a class="nav-link text fw-bold {{ request()->routeIs('donate') ? 'active' : '' }}" href="{{ route('donate') }}">

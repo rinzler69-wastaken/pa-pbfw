@@ -1,5 +1,5 @@
 <!-- Footer Section Start -->
-<footer class="footer text-light pt-5" style="background-color: #1e293b !important; background-image: none !important;">
+<footer id="about-section" class="footer text-light pt-5" style="background-color: #1e293b !important; background-image: none !important;">
   <div class="container">
     <div class="footer-inner pb-5">
       <div class="row g-4">

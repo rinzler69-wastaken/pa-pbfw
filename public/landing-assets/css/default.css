@@ -65,6 +65,11 @@ ol, ul,  li {
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+
 body {
     background-color: #fff;
     color: #7E838B;
